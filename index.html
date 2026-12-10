@@ -348,7 +348,7 @@ import {
       records.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
       localPersist();renderDashboard();renderHistory();isDataReady=true;
       const pending=snap.metadata.hasPendingWrites;
-      status(!navigator.onLine?'OFFLINE · CACHE':pending?'MENYIAPKAN SYNC':'ONLINE · SYNCRONISED',!navigator.onLine?'offline':'online');
+      status(!navigator.onLine?'OFFLINE · CACHE':pending?'MENYIAPKAN SYNC':'ONLINE · ',!navigator.onLine?'offline':'online');
     },err=>{console.error(err);status('RALAT SYNC','offline');toast('Tidak dapat membaca rekod: '+err.message);});
   }
 
@@ -468,7 +468,7 @@ import {
     const rec={id:editingRecordId||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),date:$('sessionDate').value,type:$('sessionType').value,event:$('eventName').value.trim()||$('sessionType').value,location:$('location').value.trim(),environment:$('environment').value,division:$('division').value,category:$('category').value,distance,face,faceType:$('faceType').value,arrowsPerEnd:Number($('arrowsPerEnd').value),ends:Number($('numberOfEnds').value),planned:scores.length,scores,filled,total,average:total/filled,xCount,tenPlus,sightMark:$('sightMark').value.trim(),sightUnit:$('sightUnit').value,sightClicks:$('sightClicks').value.trim(),bowSetup:$('bowSetup').value.trim(),notes:$('sessionNotes').value.trim()};
     if(editingRecordId){const i=records.findIndex(r=>r.id===editingRecordId);if(i>=0)records[i]=rec;else records.unshift(rec);}else records.unshift(rec);
     const wasEditing=Boolean(editingRecordId);editingRecordId=null;localPersist();renderDashboard();renderHistory();
-    setDoc(sessionRef(rec.id),rec).then(()=>{status('ONLINE · SYNCRONISED','online');}).catch(err=>{console.error(err);toast('Rekod berada dalam cache; sync akan dicuba semula. '+err.message);});
+    setDoc(sessionRef(rec.id),rec).then(()=>{status('ONLINE · ','online');}).catch(err=>{console.error(err);toast('Rekod berada dalam cache; sync akan dicuba semula. '+err.message);});
     $('sessionForm').reset();$('sessionDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');$('customDistanceWrap').classList.remove('show');$('customFaceWrap').classList.remove('show');$('arrowsPerEnd').value='6';$('numberOfEnds').value='6';$('sessionForm').querySelector('button[type="submit"]').textContent='Simpan rekod sesi ↗';renderScoreGrid(false);showView('dashboard');toast(wasEditing?'Rekod berjaya dikemas kini.':'Rekod disimpan. Sync berjalan apabila online.');
   });
 
