@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(allowedRoles) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in allowedRoles;
+    }
+
+    function isAdmin() {
+      return hasRole(['admin']);
+    }
+
+    function canView() {
+      return hasRole(['admin', 'viewer']);
+    }
+
+    // User role documents are created/edited only by the project owner in Firebase Console.
+    // Client apps can read only their own role document and cannot grant roles to themselves.
+    match /users/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // One shared athlete profile for the family.
+    match /athletes/{athleteId} {
+      allow read: if canView();
+      allow create, update, delete: if isAdmin();
+
+      match /sessions/{sessionId} {
+        allow read: if canView();
+        allow create, update, delete: if isAdmin();
+      }
+    }
+  }
+}
