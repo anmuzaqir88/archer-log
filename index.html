@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1320">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Archer Log">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>Archer Log — Athlete Performance Tracker</title>
+<style>
+:root{--bg:#0b1320;--panel:#111d2d;--panel2:#162438;--line:#27384e;--text:#f3f7fb;--muted:#9baabd;--accent:#c3f36b;--accent-ink:#17220a;--orange:#ffb66d;--red:#ff8e8e;--blue:#89c5ff;--radius:18px;--shadow:0 14px 40px rgba(0,0,0,.18)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% -10%,rgba(195,243,107,.08),transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:0 auto;padding:28px 22px 54px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:43px;height:43px;display:grid;place-items:center;background:var(--accent);border-radius:14px}.brand-mark svg{width:29px;height:29px}.brand-title{font-weight:850;letter-spacing:.08em;font-size:14px}.brand-sub{font-size:11px;color:var(--muted);letter-spacing:.14em}.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.offline-chip{border:1px solid rgba(195,243,107,.28);background:rgba(195,243,107,.08);color:var(--accent);border-radius:999px;padding:7px 10px;font-size:10px;font-weight:850;letter-spacing:.04em;white-space:nowrap}.athlete-chip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(17,29,45,.75);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:12px}.athlete-chip strong{color:var(--text);font-weight:700}.avatar{height:26px;width:26px;border-radius:50%;background:#293f57;color:var(--accent);display:grid;place-items:center;font-weight:800}.tabs{display:flex;gap:6px;background:#0f1a2a;border:1px solid var(--line);padding:5px;border-radius:14px;margin-bottom:26px;width:max-content;max-width:100%;overflow-x:auto}.tab{border:0;background:transparent;color:var(--muted);padding:10px 15px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}.tab.active{background:var(--accent);color:var(--accent-ink)}.view{display:none}.view.active{display:block}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:800;margin-bottom:7px}.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.08;margin:0;letter-spacing:-.04em}.hero p{margin:9px 0 0;color:var(--muted);max-width:580px}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px}.btn-primary{background:var(--accent);color:var(--accent-ink)}.btn-secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn-danger{background:rgba(255,142,142,.1);color:var(--red);border:1px solid rgba(255,142,142,.25)}.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat,.panel{background:linear-gradient(145deg,rgba(22,36,56,.96),rgba(16,28,44,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.stat{padding:17px 18px}.stat-label{color:var(--muted);font-size:12px;font-weight:650}.stat-value{font-size:28px;letter-spacing:-.04em;font-weight:850;margin:6px 0 2px}.stat-note{font-size:11px;color:var(--muted)}.stat-accent{color:var(--accent)}.dashboard-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.panel{padding:20px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel h2{font-size:16px;margin:0;letter-spacing:-.02em}.panel-kicker{font-size:11px;color:var(--muted)}.chart-wrap{height:220px;position:relative}.chart-wrap svg{width:100%;height:100%;overflow:visible}.chart-empty{display:grid;place-items:center;height:100%;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:14px;padding:20px}.history-mini{display:grid;gap:10px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(9,18,31,.35)}.history-main{min-width:0}.history-name{font-weight:750;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-meta{font-size:11px;color:var(--muted);margin-top:3px}.history-score{text-align:right;white-space:nowrap}.history-score strong{font-size:18px;display:block}.history-score span{font-size:10px;color:var(--muted)}.empty-state{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.form-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.form-panel{padding:20px}.section-title{display:flex;align-items:center;gap:9px;margin:0 0 15px;font-size:15px}.step{height:25px;width:25px;border-radius:8px;background:rgba(195,243,107,.13);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:900}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#bdc9d8;font-weight:750;letter-spacing:.04em}.field input,.field select,.field textarea,.filter-select{width:100%;min-width:0;background:#0b1727;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;min-height:43px}.field textarea{resize:vertical;min-height:84px}.field input::placeholder,.field textarea::placeholder{color:#68798e}.hint{font-size:10px;color:var(--muted)}.conditional{display:none}.conditional.show{display:flex}.score-panel{grid-column:1/-1}.score-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.live-score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.live-number{font-size:25px;font-weight:900;letter-spacing:-.04em}.live-sub{font-size:11px;color:var(--muted)}.score-pills{display:flex;gap:6px;flex-wrap:wrap}.pill{border:1px solid var(--line);padding:5px 9px;border-radius:999px;color:var(--muted);font-size:10px}.score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.end-card{border:1px solid var(--line);background:rgba(9,18,31,.42);border-radius:13px;padding:10px}.end-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.end-head strong{font-size:12px}.end-total{font-size:11px;color:var(--accent);font-weight:800}.arrows{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.arrow-select{width:100%;min-width:0;padding:8px 2px;background:#101f31;color:var(--text);border:1px solid #30445c;border-radius:8px;text-align:center;font-size:12px;font-weight:800}.score-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px;flex-wrap:wrap}.history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.history-list{display:grid;gap:12px}.record-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.record-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.record-title{font-weight:800;font-size:15px}.record-date{font-size:11px;color:var(--muted);margin-top:3px}.record-score{text-align:right}.record-score strong{font-size:23px;line-height:1;display:block}.record-score span{font-size:10px;color:var(--muted)}.record-tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tag{font-size:10px;color:#c3d0df;background:#1a2b40;border:1px solid #2a405a;border-radius:999px;padding:5px 8px}.record-detail{border-top:1px solid var(--line);padding-top:11px;display:flex;flex-wrap:wrap;gap:15px;font-size:11px;color:var(--muted)}.record-detail b{color:var(--text);font-weight:700}.record-actions{display:flex;gap:8px;margin-top:13px;justify-content:flex-end}.small-btn{border:1px solid var(--line);background:#17283d;color:var(--text);padding:7px 10px;border-radius:9px;font-size:11px;font-weight:750}.small-btn.delete{color:var(--red);border-color:rgba(255,142,142,.25);background:rgba(255,142,142,.07)}.filter-select{width:auto;min-width:165px;padding:9px 11px}.footer{margin-top:27px;padding-top:17px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#718197;font-size:10px}.footer a{color:#aeca8b;text-decoration:none}.notice{background:rgba(137,197,255,.08);border:1px solid rgba(137,197,255,.23);border-radius:12px;padding:11px 13px;color:#b8d8f7;font-size:11px;margin-bottom:15px}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--accent);color:var(--accent-ink);padding:11px 16px;border-radius:12px;font-weight:800;font-size:12px;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}.profile-editor{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:30;align-items:center;justify-content:center;padding:18px}.profile-editor.show{display:flex}.modal{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.modal h3{margin:0 0 15px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.muted{color:var(--muted)}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.form-layout{grid-template-columns:1fr}.score-panel{grid-column:auto}}
+@media(max-width:560px){.app{padding:18px 13px 36px}.topbar{align-items:flex-start}.brand-title{font-size:12px}.brand-sub{font-size:9px}.top-right{gap:6px}.athlete-chip{padding:6px 9px;font-size:10px}.offline-chip{font-size:9px;padding:6px 8px}.avatar{height:22px;width:22px}.hero{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat-value{font-size:23px}.panel,.form-panel{padding:15px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.score-grid{grid-template-columns:1fr}.arrows{grid-template-columns:repeat(6,minmax(0,1fr))}.arrow-select{font-size:11px;padding:8px 0}.history-item{padding:10px}.record-card{padding:13px}.tabs{width:100%}.tab{flex:1;padding:9px 11px}.score-toolbar{align-items:flex-start}.footer{display:block}.footer span{display:block;margin-bottom:5px}}
+</style>
+</head>
+<body>
+<div class="app" id="archerApp">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="#17220a" stroke-width="1.8"/><circle cx="16" cy="16" r="8.5" stroke="#17220a" stroke-width="1.8"/><circle cx="16" cy="16" r="3.5" stroke="#17220a" stroke-width="1.8"/><path d="M16 1.5V30.5M1.5 16H30.5" stroke="#17220a" stroke-width="1" opacity=".45"/></svg></div>
+      <div><div class="brand-title">ARCHER LOG</div><div class="brand-sub">ATHLETE PERFORMANCE TRACKER</div></div>
+    </div>
+    <div class="top-right">
+      <div class="offline-chip" aria-label="Aplikasi beroperasi secara offline">● OFFLINE · DATA DALAM TELEFON</div>
+      <div class="athlete-chip"><span class="avatar" id="avatarInitial">A</span><span>ATLET: <strong id="athleteLabel">Belum ditetapkan</strong></span></div>
+      <button class="btn btn-secondary" id="editProfileBtn" type="button">Edit profil</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Navigasi utama">
+    <button class="tab active" data-view="dashboard" type="button">Ringkasan</button>
+    <button class="tab" data-view="add" type="button">+ Tambah rekod</button>
+    <button class="tab" data-view="history" type="button">Semua rekod</button>
+    <button class="tab" data-view="data" type="button">Backup data</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-dashboard">
+      <div class="hero"><div><div class="eyebrow">ATHLETE OVERVIEW</div><h1>Setiap anak panah<br>ada ceritanya.</h1><p>Rekod latihan, pantau skor dan lihat perkembangan prestasi atlet dari satu tempat.</p></div><button class="btn btn-primary" data-go="add" type="button">＋ Rekod sesi baharu</button></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Jumlah sesi</div><div class="stat-value" id="statSessions">0</div><div class="stat-note">Latihan + pertandingan</div></div>
+        <div class="stat"><div class="stat-label">Purata / anak panah</div><div class="stat-value stat-accent" id="statAverage">—</div><div class="stat-note">Daripada semua skor direkod</div></div>
+        <div class="stat"><div class="stat-label">Skor tertinggi</div><div class="stat-value" id="statBest">—</div><div class="stat-note" id="statBestNote">Belum ada rekod</div></div>
+        <div class="stat"><div class="stat-label">Jumlah anak panah</div><div class="stat-value" id="statArrows">0</div><div class="stat-note">Anak panah yang telah diisi</div></div>
+      </div>
+      <div class="dashboard-grid">
+        <section class="panel"><div class="panel-head"><div><h2>Trend purata skor</h2><div class="panel-kicker">Purata mata setiap anak panah mengikut sesi</div></div><span class="pill">10.00 max</span></div><div class="chart-wrap" id="trendChart"><div class="chart-empty">Belum ada data. Simpan rekod pertama untuk melihat trend.</div></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Rekod terkini</h2><div class="panel-kicker">Sesi yang baru disimpan</div></div><button class="small-btn" data-go="history" type="button">Lihat semua</button></div><div class="history-mini" id="recentRecords"><div class="empty-state">Belum ada rekod latihan.</div></div></section>
+      </div>
+    </section>
+
+    <section class="view" id="view-add">
+      <div class="hero"><div><div class="eyebrow">NEW SESSION</div><h1>Tambah rekod sesi</h1><p>Masukkan maklumat sesi, tetapan sight dan skor setiap anak panah. Jumlah skor dikira secara automatik.</p></div></div>
+      <div class="notice">Nota: pilihan jarak dan target face ialah preset rujukan. Tukar kepada nilai sebenar pertandingan atau latihan jika format penganjur berbeza.</div>
+      <form id="sessionForm">
+        <div class="form-layout">
+          <section class="panel form-panel">
+            <h2 class="section-title"><span class="step">01</span> Maklumat sesi</h2>
+            <div class="fields">
+              <div class="field full"><label for="eventName">NAMA LATIHAN / PERTANDINGAN</label><input id="eventName" type="text" placeholder="Contoh: Latihan petang / MSSM 2026"></div>
+              <div class="field"><label for="sessionDate">TARIKH</label><input id="sessionDate" type="date" required></div>
+              <div class="field"><label for="sessionType">JENIS SESI</label><select id="sessionType"><option>Latihan</option><option>Pertandingan</option><option>Ujian / Assessment</option></select></div>
+              <div class="field full"><label for="location">LOKASI</label><input id="location" type="text" placeholder="Contoh: Padang Memanah / Stadium / Daerah"></div>
+              <div class="field"><label for="environment">PERSEKITARAN</label><select id="environment"><option>Outdoor</option><option>Indoor</option></select></div>
+              <div class="field"><label for="division">JENIS BOW / DIVISION</label><select id="division"><option>Recurve</option><option>Compound</option><option>Barebow</option><option>Traditional</option><option>Longbow</option><option>Lain-lain</option></select></div>
+              <div class="field"><label for="category">KATEGORI UMUR</label><select id="category"><option>U10</option><option>U12</option><option>U13</option><option>U15</option><option>U18</option><option>U21</option><option>Senior</option><option>Open</option><option value="Custom">Lain-lain / Custom</option></select></div>
+              <div class="field"><label for="distance">JARAK (METER)</label><select id="distance"><option>10</option><option>15</option><option>18</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>60</option><option selected>70</option><option>90</option><option value="custom">Custom</option></select></div>
+              <div class="field conditional" id="customDistanceWrap"><label for="customDistance">JARAK CUSTOM (M)</label><input id="customDistance" type="number" min="1" max="200" step="0.5" placeholder="Contoh: 12.5"></div>
+              <div class="field"><label for="targetFace">TARGET FACE (CM)</label><select id="targetFace"><option>40</option><option>60</option><option>80</option><option selected>122</option><option value="custom">Custom</option></select></div>
+              <div class="field conditional" id="customFaceWrap"><label for="customFace">SAIZ CUSTOM (CM)</label><input id="customFace" type="number" min="1" max="200" step="1" placeholder="Contoh: 60"></div>
+              <div class="field full"><label for="faceType">JENIS TARGET FACE</label><select id="faceType"><option>Single spot</option><option>Triple spot</option><option>2-spot</option><option>6-ring (Compound)</option><option>Lain-lain</option></select></div>
+            </div>
+          </section>
+
+          <section class="panel form-panel">
+            <h2 class="section-title"><span class="step">02</span> Equipment & sight setting</h2>
+            <div class="fields">
+              <div class="field"><label for="sightMark">SIGHT MARK / POSITION</label><input id="sightMark" type="text" placeholder="Contoh: 5.8 / 62 mm"></div>
+              <div class="field"><label for="sightUnit">UNIT SIGHT</label><select id="sightUnit"><option>Scale</option><option>mm</option><option>Meter mark</option><option>Clicks</option><option>Custom</option></select></div>
+              <div class="field"><label for="sightClicks">SIGHT ADJUSTMENT</label><input id="sightClicks" type="text" placeholder="Contoh: 2 clicks down"></div>
+              <div class="field"><label for="bowSetup">BOW / LIMB SETUP</label><input id="bowSetup" type="text" placeholder="Contoh: 18 lb /  spi"></div>
+              <div class="field full"><label for="sessionNotes">NOTA / KEADAAN ANGIN / CATATAN COACH</label><textarea id="sessionNotes" placeholder="Contoh: Angin dari kanan, fokus grouping, tukar sight selepas end ke-6..."></textarea></div>
+            </div>
+            <div style="margin-top:15px" class="notice">Simpan sight mark bersama jarak. Bacaan sight boleh berubah mengikut jarak, bow setup, anak panah dan keadaan latihan.</div>
+          </section>
+
+          <section class="panel form-panel score-panel">
+            <h2 class="section-title"><span class="step">03</span> Scorecard</h2>
+            <div class="score-toolbar">
+              <div class="fields" style="min-width:min(100%,350px);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                <div class="field"><label for="arrowsPerEnd">ANAK PANAH / END</label><select id="arrowsPerEnd"><option value="3">3 arrows</option><option value="6" selected>6 arrows</option></select></div>
+                <div class="field"><label for="numberOfEnds">JUMLAH END</label><select id="numberOfEnds"><option>5</option><option>6</option><option selected>10</option><option>12</option><option>15</option></select></div>
+              </div>
+              <div class="live-score"><div><div class="live-sub">LIVE SCORE</div><div class="live-number" id="liveTotal">0 <span class="live-sub">pts</span></div></div><div><div class="live-sub">DIISI</div><div class="live-number" style="font-size:19px" id="liveCount">0/60</div></div><div><div class="live-sub">PURATA / ARROW</div><div class="live-number" style="font-size:19px" id="liveAverage">—</div></div></div>
+            </div>
+            <div class="score-pills"><span class="pill">X = 10 mata (inner 10)</span><span class="pill">M = 0 mata</span><span class="pill">Kosong = belum diisi</span></div>
+            <div class="score-grid" id="scoreGrid" style="margin-top:13px"></div>
+            <div class="score-actions"><button class="btn btn-secondary" id="resetScoresBtn" type="button">Reset skor</button><button class="btn btn-primary" type="submit">Simpan rekod sesi ↗</button></div>
+          </section>
+        </div>
+      </form>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="hero"><div><div class="eyebrow">SESSION ARCHIVE</div><h1>Semua rekod</h1><p>Semak semula skor, jarak, target face, lokasi dan sight setting bagi setiap sesi.</p></div><button class="btn btn-secondary" id="exportBtn" type="button">↓ Export CSV</button></div>
+      <div class="history-toolbar"><div class="panel-kicker" id="historyCount">0 rekod disimpan</div><select class="filter-select" id="historyFilter" aria-label="Tapis jenis sesi"><option value="all">Semua sesi</option><option>Latihan</option><option>Pertandingan</option><option>Ujian / Assessment</option></select></div>
+      <div class="history-list" id="allRecords"><div class="empty-state">Belum ada rekod. Tekan “Tambah rekod” untuk bermula.</div></div>
+    </section>
+
+    <section class="view" id="view-data">
+      <div class="hero"><div><div class="eyebrow">LOCAL DATA CONTROL</div><h1>Backup & restore</h1><p>Semua profil dan rekod disimpan dalam browser telefon ini. Buat backup secara berkala supaya rekod tidak hilang.</p></div></div>
+      <div class="notice"><strong>Mod offline:</strong> ARCHER LOG tidak memerlukan login, server atau internet untuk merekod skor. Data hanya berada pada telefon dan browser yang digunakan. Jangan clear browser data atau uninstall browser sebelum buat backup.</div>
+      <section class="panel form-panel">
+        <h2 class="section-title"><span class="step">01</span> Simpan salinan backup</h2>
+        <p class="muted" style="font-size:13px;margin:0 0 14px">Muat turun satu fail .json yang mengandungi profil atlet dan semua rekod latihan / pertandingan. Simpan fail ini di tempat yang mudah dicari dalam telefon.</p>
+        <button class="btn btn-primary" id="backupBtn" type="button">↓ Download backup penuh (.json)</button>
+      </section>
+      <section class="panel form-panel" style="margin-top:15px">
+        <h2 class="section-title"><span class="step">02</span> Restore daripada backup</h2>
+        <p class="muted" style="font-size:13px;margin:0 0 14px">Pilih fail backup ARCHER LOG yang pernah dimuat turun. Restore akan menggantikan data semasa dalam telefon ini dengan kandungan backup tersebut.</p>
+        <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+        <button class="btn btn-secondary" id="restoreBtn" type="button">↑ Pilih fail backup (.json)</button>
+        <div class="hint" style="margin-top:10px">Tip: backup setiap kali selesai pertandingan penting atau sebelum tukar telefon.</div>
+      </section>
+      <section class="panel form-panel" style="margin-top:15px">
+        <h2 class="section-title"><span class="step">03</span> Cara data disimpan</h2>
+        <div class="record-detail" style="border:0;padding:0;display:grid;gap:8px;font-size:12px">
+          <span>• Tiada akaun atau cloud database.</span>
+          <span>• Data auto-save pada browser telefon ini setiap kali profil atau rekod disimpan.</span>
+          <span>• Guna browser yang sama dan jangan padam data laman / browsing data.</span>
+          <span>• Untuk pindah telefon, download backup di telefon lama dan restore pada telefon baharu.</span>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="footer"><span>ARCHER LOG · Rekod prestasi atlet memanah</span><span>Rujukan format: <a href="https://www.worldarchery.sport/sport/disciplines/target-archery" target="_blank" rel="noopener">World Archery — Target Archery</a> · <a href="https://www.worldarchery.sport/sport/disciplines/indoor-archery" target="_blank" rel="noopener">Indoor Archery</a></span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="profile-editor" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="modal"><h3 id="profileTitle">Profil atlet</h3><div class="field"><label for="profileName">NAMA ATLET</label><input id="profileName" type="text" placeholder="Masukkan nama atlet"></div><div class="field" style="margin-top:12px"><label for="profileClub">KELAB / SEKOLAH (OPTIONAL)</label><input id="profileClub" type="text" placeholder="Nama kelab atau sekolah"></div><div class="modal-actions"><button class="btn btn-secondary" id="cancelProfile" type="button">Batal</button><button class="btn btn-primary" id="saveProfile" type="button">Simpan profil</button></div></div>
+</div>
+<script>
+(() => {
+  const ROOT = document.getElementById('archerApp');
+  if (!ROOT || ROOT.dataset.initialized === '1') return;
+  ROOT.dataset.initialized = '1';
+  const RECORDS_KEY = 'archer_log_records_v1';
+  const PROFILE_KEY = 'archer_log_profile_v1';
+  const $ = id => document.getElementById(id);
+  let records = loadJson(RECORDS_KEY, []);
+  let profile = loadJson(PROFILE_KEY, {name:'', club:''});
+
+  function loadJson(key, fallback){ try { const raw=localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch(e){ return fallback; } }
+  function persist(){ try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){ toast('Browser tidak dapat menyimpan data. Cuba kosongkan ruang storan.'); } }
+  function escapeHtml(value){ return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function showView(name){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name)); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===name)); if(name==='history') renderHistory(); window.scrollTo({top:0,behavior:'smooth'}); }
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+  function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2400); }
+  function dateLabel(date){ if(!date) return '—'; const [y,m,d]=date.split('-').map(Number); if(!y||!m||!d) return date; return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('ms-MY',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}); }
+  function profileRender(){ const name=profile.name||'Belum ditetapkan'; $('athleteLabel').textContent=name; $('avatarInitial').textContent=profile.name ? profile.name.trim().charAt(0).toUpperCase() : 'A'; }
+  $('editProfileBtn').addEventListener('click',()=>{ $('profileName').value=profile.name||''; $('profileClub').value=profile.club||''; $('profileModal').classList.add('show'); $('profileName').focus(); });
+  $('cancelProfile').addEventListener('click',()=>$('profileModal').classList.remove('show'));
+  $('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal')) $('profileModal').classList.remove('show');});
+  $('saveProfile').addEventListener('click',()=>{profile.name=$('profileName').value.trim();profile.club=$('profileClub').value.trim();persist();profileRender();$('profileModal').classList.remove('show');toast('Profil atlet dikemas kini.');});
+
+  const today = new Date(); $('sessionDate').value = [today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+  function toggleCustom(selectId, wrapId){ const selected=$(selectId).value; $(wrapId).classList.toggle('show',selected==='custom'); }
+  $('distance').addEventListener('change',()=>toggleCustom('distance','customDistanceWrap'));
+  $('targetFace').addEventListener('change',()=>toggleCustom('targetFace','customFaceWrap'));
+
+  function makeScoreOptions(){ return `<option value="">—</option><option value="X">X</option>${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n}</option>`).join('')}<option value="M">M</option>`; }
+  function renderScoreGrid(keepValues=true){
+    const old=keepValues?Array.from(document.querySelectorAll('.arrow-select')).map(x=>x.value):[];
+    const arrows=Number($('arrowsPerEnd').value), ends=Number($('numberOfEnds').value), grid=$('scoreGrid');
+    grid.innerHTML='';
+    for(let e=0;e<ends;e++){
+      const card=document.createElement('div');card.className='end-card';
+      const head=document.createElement('div');head.className='end-head';
+      const title=document.createElement('strong');title.textContent=`END ${String(e+1).padStart(2,'0')}`;
+      const total=document.createElement('span');total.className='end-total';total.id=`end-total-${e}`;total.textContent='0 pts';head.append(title,total);card.append(head);
+      const row=document.createElement('div');row.className='arrows';
+      for(let a=0;a<arrows;a++){
+        const sel=document.createElement('select');sel.className='arrow-select';sel.setAttribute('aria-label',`End ${e+1}, anak panah ${a+1}`);sel.innerHTML=makeScoreOptions();
+        const idx=e*arrows+a;if(old[idx]!==undefined) sel.value=old[idx];
+        sel.addEventListener('change',updateLiveScore);row.append(sel);
+      }
+      card.append(row);grid.append(card);
+    }
+    updateLiveScore();
+  }
+  function valueOf(v){ if(v==='X')return 10;if(v==='M'||v==='')return 0;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=10?n:0; }
+  function readScores(){return Array.from(document.querySelectorAll('.arrow-select')).map(x=>x.value);}
+  function updateLiveScore(){
+    const values=readScores(),filled=values.filter(v=>v!=='').length,total=values.reduce((s,v)=>s+valueOf(v),0),avg=filled?total/filled:null;
+    $('liveTotal').innerHTML=`${total} <span class="live-sub">pts</span>`;$('liveCount').textContent=`${filled}/${values.length}`;$('liveAverage').textContent=avg===null?'—':avg.toFixed(2);
+    const perEnd=Number($('arrowsPerEnd').value);
+    for(let i=0;i<Number($('numberOfEnds').value);i++){const sum=values.slice(i*perEnd,(i+1)*perEnd).reduce((s,v)=>s+valueOf(v),0);const node=$(`end-total-${i}`);if(node)node.textContent=`${sum} pts`;}
+  }
+  $('arrowsPerEnd').addEventListener('change',()=>renderScoreGrid(true));$('numberOfEnds').addEventListener('change',()=>renderScoreGrid(true));$('resetScoresBtn').addEventListener('click',()=>{renderScoreGrid(false);toast('Scorecard telah dikosongkan.');});
+
+  function selectedValue(selectId, customId){const v=$(selectId).value;return v==='custom'?Number($(customId).value):Number(v);}
+  $('sessionForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const scores=readScores(),filled=scores.filter(v=>v!=='').length;
+    if(!filled){toast('Isi sekurang-kurangnya satu skor anak panah.');return;}
+    const distance=selectedValue('distance','customDistance'),face=selectedValue('targetFace','customFace');
+    if(!Number.isFinite(distance)||distance<=0||distance>200){toast('Masukkan jarak yang sah.');$('customDistance').focus();return;}
+    if(!Number.isFinite(face)||face<=0||face>200){toast('Masukkan saiz target face yang sah.');$('customFace').focus();return;}
+    const total=scores.reduce((s,v)=>s+valueOf(v),0),xCount=scores.filter(v=>v==='X').length,tenPlus=scores.filter(v=>v==='X'||v==='10').length;
+    const rec={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),date:$('sessionDate').value,type:$('sessionType').value,event:$('eventName').value.trim()||$('sessionType').value,location:$('location').value.trim(),environment:$('environment').value,division:$('division').value,category:$('category').value,distance,face,faceType:$('faceType').value,arrowsPerEnd:Number($('arrowsPerEnd').value),ends:Number($('numberOfEnds').value),planned:scores.length,scores,filled,total,average:total/filled,xCount,tenPlus,sightMark:$('sightMark').value.trim(),sightUnit:$('sightUnit').value,sightClicks:$('sightClicks').value.trim(),bowSetup:$('bowSetup').value.trim(),notes:$('sessionNotes').value.trim()};
+    records.unshift(rec);persist();renderDashboard();renderHistory();
+    $('sessionForm').reset();$('sessionDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');$('customDistanceWrap').classList.remove('show');$('customFaceWrap').classList.remove('show');$('arrowsPerEnd').value='6';$('numberOfEnds').value='10';renderScoreGrid(false);showView('dashboard');toast('Rekod sesi berjaya disimpan.');
+  });
+
+  function renderDashboard(){
+    const n=records.length,allScores=records.flatMap(r=>r.scores.filter(v=>v!=='')),totalPoints=allScores.reduce((s,v)=>s+valueOf(v),0),avg=allScores.length?totalPoints/allScores.length:null;
+    const arrows=records.reduce((s,r)=>s+r.filled,0),best=records.reduce((b,r)=>!b||r.total>b.total?r:b,null);
+    $('statSessions').textContent=n;$('statAverage').textContent=avg===null?'—':avg.toFixed(2);$('statBest').textContent=best?best.total:'—';$('statBestNote').textContent=best?`${best.filled} anak panah · ${dateLabel(best.date)}`:'Belum ada rekod';$('statArrows').textContent=arrows;
+    renderTrend();renderRecent();
+  }
+  function renderTrend(){
+    const box=$('trendChart');const data=records.slice(0,12).reverse().filter(r=>r.filled>0);
+    if(data.length<2){box.innerHTML='<div class="chart-empty">'+(data.length?'Simpan sekurang-kurangnya satu lagi sesi untuk melihat trend.':'Belum ada data. Simpan rekod pertama untuk melihat trend.')+'</div>';return;}
+    const W=620,H=210,L=38,R=15,T=16,B=34,innerW=W-L-R,innerH=H-T-B;const x=i=>L+(data.length===1?innerW/2:i*innerW/(data.length-1));const y=v=>T+(10-v)/10*innerH;
+    const points=data.map((d,i)=>[x(i),y(d.average)]);const path=points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const grid=[0,2,4,6,8,10].map(v=>`<g><line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#2b3d53" stroke-dasharray="3 5"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" fill="#8394a9" font-size="10">${v}</text></g>`).join('');
+    const dots=points.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#c3f36b" stroke="#111d2d" stroke-width="2"><title>${escapeHtml(data[i].event)}: ${data[i].average.toFixed(2)}</title></circle>`).join('');
+    const labels= data.map((d,i)=> i===0||i===data.length-1||i===Math.floor(data.length/2)?`<text x="${x(i)}" y="${H-9}" text-anchor="middle" fill="#8394a9" font-size="10">${escapeHtml(dateLabel(d.date).split(' ')[0])}</text>`:'').join('');
+    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf trend purata mata setiap anak panah"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#c3f36b" stop-opacity=".22"/><stop offset="100%" stop-color="#c3f36b" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${path} L ${points[points.length-1][0]},${T+innerH} L ${points[0][0]},${T+innerH} Z" fill="url(#areaFill)"/><path d="${path}" fill="none" stroke="#c3f36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
+  }
+  function renderRecent(){const box=$('recentRecords');if(!records.length){box.innerHTML='<div class="empty-state">Belum ada rekod latihan.</div>';return;}box.innerHTML='';records.slice(0,4).forEach(r=>{const el=document.createElement('div');el.className='history-item';el.innerHTML=`<div class="history-main"><div class="history-name">${escapeHtml(r.event)}</div><div class="history-meta">${escapeHtml(dateLabel(r.date))} · ${escapeHtml(r.distance)}m · ${escapeHtml(r.division)}</div></div><div class="history-score"><strong>${r.total}</strong><span>${r.filled} arrows · avg ${r.average.toFixed(2)}</span></div>`;box.append(el);});}
+  function renderHistory(){const type=$('historyFilter').value;const list=records.filter(r=>type==='all'||r.type===type);$('historyCount').textContent=`${list.length} rekod dipaparkan · ${records.length} jumlah`;const box=$('allRecords');box.innerHTML='';if(!list.length){box.innerHTML='<div class="empty-state">Tiada rekod untuk paparan ini.</div>';return;}
+    list.forEach(r=>{const el=document.createElement('article');el.className='record-card';const tags=[r.type,r.division,r.category,r.environment,`${r.distance} m`,`Face ${r.face} cm`,r.faceType];el.innerHTML=`<div class="record-top"><div><div class="record-title">${escapeHtml(r.event)}</div><div class="record-date">${escapeHtml(dateLabel(r.date))}${r.location?' · '+escapeHtml(r.location):''}</div></div><div class="record-score"><strong>${r.total}</strong><span>${r.filled}/${r.planned} arrows · avg ${r.average.toFixed(2)}</span></div></div><div class="record-tags">${tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div><div class="record-detail"><span>10 / X: <b>${r.tenPlus} / ${r.xCount}</b></span><span>Sight: <b>${escapeHtml(r.sightMark||'—')} ${escapeHtml(r.sightMark?r.sightUnit:'')}</b></span><span>Adjustment: <b>${escapeHtml(r.sightClicks||'—')}</b></span><span>Setup: <b>${escapeHtml(r.bowSetup||'—')}</b></span></div><details style="margin-top:12px"><summary style="font-size:11px;color:#c3f36b;cursor:pointer;font-weight:750">Lihat scorecard & nota</summary><div style="padding-top:10px"><div class="record-tags">${r.scores.map((v,i)=>`<span class="tag">${Math.floor(i/r.arrowsPerEnd)+1}.${(i%r.arrowsPerEnd)+1}: ${v||'—'}</span>`).join('')}</div>${r.notes?`<div class="muted" style="font-size:11px;margin-top:7px">${escapeHtml(r.notes)}</div>`:''}</div></details><div class="record-actions"><button class="small-btn delete" type="button" data-delete="${escapeHtml(r.id)}">Padam rekod</button></div>`;box.append(el);});
+    box.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.delete;if(!confirm('Padam rekod ini? Tindakan ini tidak boleh dibatalkan.'))return;records=records.filter(r=>r.id!==id);persist();renderDashboard();renderHistory();toast('Rekod dipadam.');}));
+  }
+  $('historyFilter').addEventListener('change',renderHistory);
+
+  // Full offline backup: profile + all session records.
+  $('backupBtn').addEventListener('click',()=>{
+    const backup={app:'ARCHER LOG',formatVersion:1,createdAt:new Date().toISOString(),profile,records};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download=`archer-log-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast('Backup penuh berjaya dimuat turun.');
+  });
+  $('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+  $('restoreFile').addEventListener('change',async e=>{
+    const file=e.target.files && e.target.files[0];if(!file)return;
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(parsed.app!=='ARCHER LOG'||parsed.formatVersion!==1||!Array.isArray(parsed.records)||!parsed.profile||typeof parsed.profile!=='object'){
+        throw new Error('Format backup tidak dikenali.');
+      }
+      if(!confirm(`Restore ${parsed.records.length} rekod daripada backup ini? Data semasa akan digantikan.`))return;
+      records=parsed.records;profile={name:String(parsed.profile.name||''),club:String(parsed.profile.club||'')};
+      persist();profileRender();renderDashboard();renderHistory();showView('dashboard');
+      toast('Backup berjaya dipulihkan.');
+    }catch(err){alert('Tidak dapat restore fail ini. Pastikan fail ARCHER LOG backup yang betul dipilih.');}
+    finally{e.target.value='';}
+  });
+  $('exportBtn').addEventListener('click',()=>{
+    if(!records.length){toast('Belum ada rekod untuk dieksport.');return;}
+    const headers=['Tarikh','Jenis','Nama sesi','Lokasi','Persekitaran','Division','Kategori','Jarak (m)','Target face (cm)','Jenis face','Arrows planned','Arrows scored','Total score','Average','10+','X','Sight mark','Sight unit','Sight adjustment','Bow setup','Scores','Notes'];
+    const rows=records.map(r=>[r.date,r.type,r.event,r.location,r.environment,r.division,r.category,r.distance,r.face,r.faceType,r.planned,r.filled,r.total,r.average.toFixed(2),r.tenPlus,r.xCount,r.sightMark,r.sightUnit,r.sightClicks,r.bowSetup,r.scores.join(' '),r.notes]);
+    const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='archer-log-records.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);toast('CSV berjaya dieksport.');
+  });
+
+  profileRender();renderScoreGrid(false);renderDashboard();
+})();
+</script>
+
+<script>
+// Offline app shell for the iPhone Home Screen version.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+      console.warn('ARCHER LOG offline cache could not be installed:', error);
+    });
+  });
+}
+</script>
+</body>
+</html>
