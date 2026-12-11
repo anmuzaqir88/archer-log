@@ -58,7 +58,7 @@
     </div>
     <div class="login-message" id="authMessage" role="status" aria-live="polite">Akaun perlu didaftarkan sekali sahaja. Akses Admin atau Viewer akan ditetapkan melalui Firebase.</div>
     <div id="pendingUidWrap" hidden>
-      <p class="hint" style="margin:12px 0 5px">UID akaun ini (diperlukan untuk tetapkan peranan dalam Firebase Console):</p>
+      <p class="hint" style="margin:12px 0 5px">UID akaun anda (hantar kepada pentadbir untuk pengaktifan):</p>
       <div class="uid-box" id="pendingUid"></div>
       <button class="text-btn" id="signOutPendingBtn" type="button">Log keluar</button>
     </div>
@@ -179,7 +179,7 @@
       <section class="panel form-panel" style="margin-top:15px">
         <h2 class="section-title"><span class="step">03</span> Cara data disimpan</h2>
         <div class="record-detail" style="border:0;padding:0;display:grid;gap:8px;font-size:12px">
-          <span>• Akaun diperlukan untuk mengakses data bersama.</span>
+          <span>• Setiap akaun mempunyai ruang data sendiri. Pengguna lain tidak boleh melihat rekod anda.</span>
           <span>• Rekod disimpan dalam Cloud Firestore dan dicache pada peranti.</span>
           <span>• Admin boleh tambah, padam dan restore rekod; Viewer hanya boleh melihat.</span>
           <span>• Offline mode menyimpan perubahan untuk disegerakkan apabila internet kembali.</span>
@@ -249,6 +249,10 @@ import {
   // Keep a copy of the old local-only data so first Admin sign-in can migrate it safely.
   const legacyRecords = Array.isArray(records) ? records.map(r => ({...r})) : [];
   const legacyProfile = {...profile};
+  // Multi-user: every account works inside its own athlete space (athletes/{athleteId}).
+  let athleteId = null;
+  const nsKey = k => k + '::' + athleteId;
+  records = []; profile = {name:'', club:''};
   let currentUser = null;
   let currentRole = null;
   let db = null;
@@ -265,7 +269,8 @@ import {
   function showApp(){ $('loginGate').hidden=true; ROOT.classList.add('is-ready'); }
   function status(text, state='waiting'){ const el=$('syncStatus'); el.textContent='● '+text; el.className='offline-chip sync-chip '+state; }
   function localPersist(){
-    try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+    if(!athleteId)return;
+    try { localStorage.setItem(nsKey(RECORDS_KEY), JSON.stringify(records)); localStorage.setItem(nsKey(PROFILE_KEY), JSON.stringify(profile)); }
     catch { toast('Cache tempatan penuh. Sila buat backup dan semak ruang storan.'); }
   }
   function escapeHtml(value){ return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -276,6 +281,8 @@ import {
     if(unsubscribeProfile){unsubscribeProfile();unsubscribeProfile=null;}
     if(unsubscribeRecords){unsubscribeRecords();unsubscribeRecords=null;}
     isDataReady=false;
+    athleteId=null;records=[];profile={name:'',club:''};
+    renderDashboard();renderHistory();profileRender();
   }
   function applyRoleAccess(){
     const admin=currentRole==='admin';
@@ -332,12 +339,12 @@ import {
   }
   $('arrowsPerEnd').addEventListener('change',()=>renderScoreGrid(true));$('numberOfEnds').addEventListener('change',()=>renderScoreGrid(true));$('resetScoresBtn').addEventListener('click',()=>{renderScoreGrid(false);toast('Scorecard telah dikosongkan.');});
 
-  function profileRef(){return doc(db,'athletes','main');}
-  function sessionsRef(){return collection(db,'athletes','main','sessions');}
-  function sessionRef(id){return doc(db,'athletes','main','sessions',String(id));}
+  function profileRef(){return doc(db,'athletes',athleteId);}
+  function sessionsRef(){return collection(db,'athletes',athleteId,'sessions');}
+  function sessionRef(id){return doc(db,'athletes',athleteId,'sessions',String(id));}
 
   async function migrateLegacyData(){
-    if(migrationStarted || currentRole!=='admin' || !navigator.onLine)return;
+    if(migrationStarted || currentRole!=='admin' || athleteId!=='main' || !navigator.onLine)return;
     migrationStarted=true;
     try{
       const remoteProfile=await getDocFromServer(profileRef());
@@ -369,7 +376,7 @@ import {
       if(snap.exists()){
         const data=snap.data();profile={name:String(data.profile?.name||''),club:String(data.profile?.club||'')};
         localPersist();profileRender();
-      } else if(currentRole==='admin' && (legacyProfile.name||legacyProfile.club)){
+      } else if(currentRole==='admin' && athleteId==='main' && (legacyProfile.name||legacyProfile.club)){
         const promise=setDoc(profileRef(),{profile:legacyProfile,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});
         promise.catch(err=>console.error('Profile sync failed:',err));
       }
@@ -392,13 +399,21 @@ import {
       if(!snap.exists()){
         stopCloudDataOnly();
         $('loginHeading').textContent='Akses belum diberikan';
-        message('Akaun berjaya log masuk, tetapi peranan belum ditetapkan. Admin perlu tambah dokumen users/'+user.uid+' dengan field role = admin atau viewer dalam Firestore Console.','error');
+        message('Akaun anda belum diaktifkan. Hantar UID di bawah kepada pentadbir ARCHER LOG untuk pengaktifan.','error');
         $('pendingUid').textContent=user.uid;$('pendingUidWrap').hidden=false;
         return;
       }
       const role=snap.data().role;
       if(!['admin','viewer'].includes(role)){
         stopCloudDataOnly();$('loginHeading').textContent='Peranan tidak sah';message('Field role mesti bernilai admin atau viewer.','error');$('pendingUid').textContent=user.uid;$('pendingUidWrap').hidden=false;return;
+      }
+      const aid=String(snap.data().athleteId||user.uid);
+      if(aid!==athleteId){
+        if(unsubscribeProfile){unsubscribeProfile();unsubscribeProfile=null;}if(unsubscribeRecords){unsubscribeRecords();unsubscribeRecords=null;}
+        isDataReady=false;athleteId=aid;
+        records=loadJson(nsKey(RECORDS_KEY), aid==='main'?legacyRecords.map(r=>({...r})):[]);
+        profile=loadJson(nsKey(PROFILE_KEY), aid==='main'?{...legacyProfile}:{name:'',club:''});
+        renderDashboard();renderHistory();
       }
       if(currentRole===role && isDataReady)return;
       currentRole=role;$('loginHeading').textContent='Log masuk';
@@ -436,7 +451,7 @@ import {
   $('createAccountBtn').addEventListener('click',async()=>{
     const email=$('authEmail').value.trim(),password=$('authPassword').value;
     if(!email||password.length<6){message('Masukkan email dan password sekurang-kurangnya 6 aksara dahulu.','error');return;}
-    try{message('Mencipta akaun...');await createUserWithEmailAndPassword(auth,email,password);message('Akaun berjaya dicipta. Menunggu Admin menetapkan peranan.','good');}
+    try{message('Mencipta akaun...');await createUserWithEmailAndPassword(auth,email,password);message('Akaun berjaya dicipta. Hantar UID yang dipaparkan kepada pentadbir untuk pengaktifan.','good');}
     catch(err){message(authError(err),'error');}
   });
   $('resetPasswordBtn').addEventListener('click',async()=>{
@@ -522,8 +537,8 @@ import {
     Chart.defaults.color=cv('--muted');Chart.defaults.borderColor=cv('--line');
     const comp=r=>/pertandingan|competition/i.test(r.type||'');
     anCharts.push(new Chart($('anC1'),{type:'line',data:{labels:R.map(r=>dateLabel(r.date)),datasets:[{data:R.map(r=>Number(r.total)||0),borderColor:cv('--accent'),tension:.3,pointRadius:R.map(r=>comp(r)?7:4),pointBackgroundColor:R.map(r=>comp(r)?cv('--orange'):cv('--accent'))}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:c=>{const r=R[c.dataIndex];return `${r.event||r.type} · ${r.location||'—'} · ${r.distance} m`;}}}}}}));
-    const cnt={X:0,'10':0,'9':0,'8':0,'7 & bawah':0};R.forEach(r=>(r.scores||[]).filter(v=>v!=='').forEach(v=>{v in cnt?cnt[v]++:cnt['7 & bawah']++;}));
-    anCharts.push(new Chart($('anC2'),{type:'doughnut',data:{labels:Object.keys(cnt),datasets:[{data:Object.values(cnt),backgroundColor:['#f6d44a','#e8b417',cv('--red'),'#c0475a',cv('--blue')],borderColor:cv('--panel'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom'}}}}));
+    const keys=['X','10','9','8','7 & bawah'],cnt=new Map(keys.map(k=>[k,0]));R.forEach(r=>(r.scores||[]).filter(v=>v!=='').forEach(v=>{const k=cnt.has(v)?v:'7 & bawah';cnt.set(k,cnt.get(k)+1);}));
+    anCharts.push(new Chart($('anC2'),{type:'doughnut',data:{labels:keys,datasets:[{data:keys.map(k=>cnt.get(k)),backgroundColor:['#f6d44a','#e8b417',cv('--red'),'#c0475a',cv('--blue')],borderColor:cv('--panel'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom'}}}}));
     const ends=[];R.forEach(r=>{const per=Number(r.arrowsPerEnd)||6,sc=r.scores||[];for(let i=0;i*per<sc.length;i++){const e=sc.slice(i*per,i*per+per).filter(v=>v!=='');if(!e.length)continue;(ends[i]=ends[i]||[]).push(e.reduce((s,v)=>s+valueOf(v),0));}});
     anCharts.push(new Chart($('anC3'),{type:'bar',data:{labels:ends.map((_,i)=>'End '+(i+1)),datasets:[{data:ends.map(a=>+(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)),backgroundColor:'#e8b417',borderRadius:5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}}));
     const L=[...new Set(R.map(locKey))],la=L.map(l=>{const q=R.filter(r=>locKey(r)===l);return +(q.reduce((s,r)=>s+(Number(r.total)||0),0)/q.length).toFixed(1);});
