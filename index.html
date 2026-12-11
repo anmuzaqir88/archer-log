@@ -111,9 +111,9 @@
           <section class="panel form-panel">
             <h2 class="section-title"><span class="step">01</span> Maklumat sesi</h2>
             <div class="fields">
-              <div class="field full"><label for="eventName">NAMA LATIHAN / PERTANDINGAN</label><input id="eventName" type="text" placeholder="Contoh: Latihan petang / MSSM 2026"></div>
+              <div class="field"><label for="sessionType">JENIS SESI</label><select id="sessionType"><option>Latihan</option><option>Pertandingan</option></select></div>
               <div class="field"><label for="sessionDate">TARIKH</label><input id="sessionDate" type="date" required></div>
-              <div class="field"><label for="sessionType">JENIS SESI</label><select id="sessionType"><option>Latihan</option><option>Pertandingan</option><option>Ujian / Assessment</option></select></div>
+              <div class="field full conditional" id="eventNameWrap"><label for="eventName">NAMA PERTANDINGAN</label><input id="eventName" type="text" placeholder="Contoh: MSSM 2026 / KMCJ"></div>
               <div class="field full"><label for="location">LOKASI</label><input id="location" type="text" placeholder="Contoh: Padang Memanah / Stadium / Daerah"></div>
               <div class="field"><label for="environment">PERSEKITARAN</label><select id="environment"><option>Outdoor</option><option>Indoor</option></select></div>
               <div class="field"><label for="division">JENIS BOW / DIVISION</label><select id="division"><option>Recurve</option><option>Compound</option><option>Barebow</option><option>Traditional</option><option>Longbow</option><option>Lain-lain</option></select></div>
@@ -122,7 +122,7 @@
               <div class="field conditional" id="customDistanceWrap"><label for="customDistance">JARAK CUSTOM (M)</label><input id="customDistance" type="number" min="1" max="200" step="0.5" placeholder="Contoh: 12.5"></div>
               <div class="field"><label for="targetFace">TARGET FACE (CM)</label><select id="targetFace"><option>40</option><option>60</option><option>80</option><option selected>122</option><option value="custom">Custom</option></select></div>
               <div class="field conditional" id="customFaceWrap"><label for="customFace">SAIZ CUSTOM (CM)</label><input id="customFace" type="number" min="1" max="200" step="1" placeholder="Contoh: 60"></div>
-              <div class="field full"><label for="faceType">JENIS TARGET FACE</label><select id="faceType"><option>Single spot</option><option>Triple spot</option><option>2-spot</option><option>6-ring (Compound)</option><option>Lain-lain</option></select></div>
+              <div class="field full"><label for="faceType">JENIS TARGET FACE</label><select id="faceType"><option data-size="122">122cm</option><option data-size="80">80cm Full Ring</option><option data-size="80">80cm 6 Ring</option><option data-size="60">60cm Full Ring</option><option data-size="40">40cm Full Ring</option><option data-size="40">40cm Vertical Triple Face</option></select></div>
             </div>
           </section>
 
@@ -307,6 +307,10 @@ import {
   function toggleCustom(selectId,wrapId){$(wrapId).classList.toggle('show',$(selectId).value==='custom');}
   $('distance').addEventListener('change',()=>toggleCustom('distance','customDistanceWrap'));
   $('targetFace').addEventListener('change',()=>toggleCustom('targetFace','customFaceWrap'));
+  function syncEventField(){$('eventNameWrap').classList.toggle('show',$('sessionType').value==='Pertandingan');}
+  function setSelect(id,val){const el=$(id);if(val&&!Array.from(el.options).some(o=>o.value===val)){const o=document.createElement('option');o.textContent=val;el.appendChild(o);}if(val)el.value=val;}
+  $('sessionType').addEventListener('change',syncEventField);
+  $('faceType').addEventListener('change',()=>{const size=$('faceType').selectedOptions[0]?.dataset.size;if(size){$('targetFace').value=size;toggleCustom('targetFace','customFaceWrap');}});
 
   function makeScoreOptions(){return `<option value="">—</option><option value="X">X</option>${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n}</option>`).join('')}<option value="M">M</option>`;}
   function readScores(){return Array.from(document.querySelectorAll('.arrow-select')).map(x=>x.value);}
@@ -471,13 +475,13 @@ import {
   function editRecord(rec){
     if(currentRole!=='admin')return;
     editingRecordId=rec.id;
-    $('eventName').value=rec.event||'';$('sessionDate').value=rec.date||'';$('sessionType').value=rec.type||'Latihan';
+    $('eventName').value=rec.event||'';$('sessionDate').value=rec.date||'';setSelect('sessionType',rec.type||'Latihan');syncEventField();if(rec.type!=='Pertandingan')$('eventName').value='';
     $('location').value=rec.location||'';$('environment').value=rec.environment||'Outdoor';$('division').value=rec.division||'Recurve';$('category').value=rec.category||'U12';
     const distanceOption=Array.from($('distance').options).some(o=>o.value===String(rec.distance));
     $('distance').value=distanceOption?String(rec.distance):'custom';toggleCustom('distance','customDistanceWrap');if(!distanceOption)$('customDistance').value=rec.distance;
     const faceOption=Array.from($('targetFace').options).some(o=>o.value===String(rec.face));
     $('targetFace').value=faceOption?String(rec.face):'custom';toggleCustom('targetFace','customFaceWrap');if(!faceOption)$('customFace').value=rec.face;
-    $('faceType').value=rec.faceType||'Single spot';$('sightMark').value=rec.sightMark||'';$('sightUnit').value=rec.sightUnit||'Scale';$('sightClicks').value=rec.sightClicks||'';$('bowSetup').value=rec.bowSetup||'';$('sessionNotes').value=rec.notes||'';
+    setSelect('faceType',rec.faceType||'122cm');$('sightMark').value=rec.sightMark||'';$('sightUnit').value=rec.sightUnit||'Scale';$('sightClicks').value=rec.sightClicks||'';$('bowSetup').value=rec.bowSetup||'';$('sessionNotes').value=rec.notes||'';
     $('arrowsPerEnd').value=String(rec.arrowsPerEnd||6);$('numberOfEnds').value=String(rec.ends||6);renderScoreGrid(false);
     const selects=document.querySelectorAll('.arrow-select');(rec.scores||[]).forEach((score,i)=>{if(selects[i])selects[i].value=score;});updateLiveScore();
     $('sessionForm').querySelector('button[type="submit"]').textContent='Kemas kini rekod ↗';
@@ -488,15 +492,16 @@ import {
     e.preventDefault();if(currentRole!=='admin'){toast('Akaun Viewer tidak boleh menambah rekod.');return;}
     const scores=readScores(),filled=scores.filter(v=>v!=='').length;if(!filled){toast('Isi sekurang-kurangnya satu skor anak panah.');return;}
     const selectedValue=(selectId,customId)=>{const v=$(selectId).value;return v==='custom'?Number($(customId).value):Number(v);};
+    if($('sessionType').value==='Pertandingan'&&!$('eventName').value.trim()){toast('Sila isi nama pertandingan.');$('eventName').focus();return;}
     const distance=selectedValue('distance','customDistance'),face=selectedValue('targetFace','customFace');
     if(!Number.isFinite(distance)||distance<=0||distance>200){toast('Masukkan jarak yang sah.');$('customDistance').focus();return;}
     if(!Number.isFinite(face)||face<=0||face>200){toast('Masukkan saiz target face yang sah.');$('customFace').focus();return;}
     const total=scores.reduce((s,v)=>s+valueOf(v),0),xCount=scores.filter(v=>v==='X').length,tenPlus=scores.filter(v=>v==='X'||v==='10').length;
-    const rec={id:editingRecordId||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),date:$('sessionDate').value,type:$('sessionType').value,event:$('eventName').value.trim()||$('sessionType').value,location:$('location').value.trim(),environment:$('environment').value,division:$('division').value,category:$('category').value,distance,face,faceType:$('faceType').value,arrowsPerEnd:Number($('arrowsPerEnd').value),ends:Number($('numberOfEnds').value),planned:scores.length,scores,filled,total,average:total/filled,xCount,tenPlus,sightMark:$('sightMark').value.trim(),sightUnit:$('sightUnit').value,sightClicks:$('sightClicks').value.trim(),bowSetup:$('bowSetup').value.trim(),notes:$('sessionNotes').value.trim()};
+    const rec={id:editingRecordId||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),date:$('sessionDate').value,type:$('sessionType').value,event:$('sessionType').value==='Pertandingan'?$('eventName').value.trim():$('sessionType').value,location:$('location').value.trim(),environment:$('environment').value,division:$('division').value,category:$('category').value,distance,face,faceType:$('faceType').value,arrowsPerEnd:Number($('arrowsPerEnd').value),ends:Number($('numberOfEnds').value),planned:scores.length,scores,filled,total,average:total/filled,xCount,tenPlus,sightMark:$('sightMark').value.trim(),sightUnit:$('sightUnit').value,sightClicks:$('sightClicks').value.trim(),bowSetup:$('bowSetup').value.trim(),notes:$('sessionNotes').value.trim()};
     if(editingRecordId){const i=records.findIndex(r=>r.id===editingRecordId);if(i>=0)records[i]=rec;else records.unshift(rec);}else records.unshift(rec);
     const wasEditing=Boolean(editingRecordId);editingRecordId=null;localPersist();renderDashboard();renderHistory();
     setDoc(sessionRef(rec.id),rec).then(()=>{status('ONLINE · SYNCHRONISED ','online');}).catch(err=>{console.error(err);toast('Rekod berada dalam cache; sync akan dicuba semula. '+err.message);});
-    $('sessionForm').reset();$('sessionDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');$('customDistanceWrap').classList.remove('show');$('customFaceWrap').classList.remove('show');$('arrowsPerEnd').value='6';$('numberOfEnds').value='6';$('sessionForm').querySelector('button[type="submit"]').textContent='Simpan rekod sesi ↗';renderScoreGrid(false);showView('dashboard');toast(wasEditing?'Rekod berjaya dikemas kini.':'Rekod disimpan. Sync berjalan apabila online.');
+    $('sessionForm').reset();$('sessionDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');$('customDistanceWrap').classList.remove('show');$('customFaceWrap').classList.remove('show');syncEventField();$('arrowsPerEnd').value='6';$('numberOfEnds').value='6';$('sessionForm').querySelector('button[type="submit"]').textContent='Simpan rekod sesi ↗';renderScoreGrid(false);showView('dashboard');toast(wasEditing?'Rekod berjaya dikemas kini.':'Rekod disimpan. Sync berjalan apabila online.');
   });
 
   const AF={t:'All',l:'All',m:'All'};let anCharts=[];
