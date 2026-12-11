@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Archery Results Dashboard</title>
+<meta name="claude:search" content="An archery score dashboard for a U10 recurve archer. Filter sessions by type, venue and distance with slicer buttons, then read score trends, arrow-ring breakdown, per-end averages and venue comparisons. Target-face colours of gold, red and blue on navy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F5F7FB;--panel:#FFFFFF;--ink:#1A2238;--mute:#5B6580;--line:#DCE1EC;--gold:#E8B417;--red:#D7263D;--blue:#2E7FD6;--navy:#1A2238;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1424;--panel:#182038;--ink:#EEF1F8;--mute:#9AA4C0;--line:#2A3454;--navy:#EEF1F8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1424;--panel:#182038;--ink:#EEF1F8;--mute:#9AA4C0;--line:#2A3454;--navy:#EEF1F8;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 40px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;border-bottom:4px solid var(--gold);padding-bottom:14px}
+h1{font:700 clamp(28px,4vw,42px)/1 "Barlow Condensed",sans-serif;margin:0}
+header p{margin:4px 0 0;color:var(--mute)}
+.slicers{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0}
+.sl b{display:block;font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.sl button{font:600 14px Barlow,sans-serif;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px;border-radius:999px;margin:0 4px 4px 0;cursor:pointer}
+.sl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.k{background:var(--panel);border-left:6px solid var(--gold);padding:12px 16px;border-radius:6px}
+.k:nth-child(2){border-color:var(--red)}.k:nth-child(3){border-color:var(--blue)}.k:nth-child(4){border-color:var(--navy)}
+.k span{font-size:13px;color:var(--mute)}.k strong{display:block;font:700 36px/1.1 "Barlow Condensed",sans-serif}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.p{background:var(--panel);border-radius:10px;padding:16px;min-width:0}
+.p h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.c{position:relative;height:280px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div><h1>Archery Results Dashboard</h1><p>Recurve U10 · 122 cm face · 36 arrows per session</p></div><p id="range"></p></header>
+<div class="slicers">
+<div class="sl"><b>Session type</b><div id="s-t"></div></div>
+<div class="sl"><b>Venue</b><div id="s-l"></div></div>
+<div class="sl"><b>Distance</b><div id="s-m"></div></div>
+</div>
+<div class="kpis">
+<div class="k"><span>Best score (of 360)</span><strong id="k1"></strong></div>
+<div class="k"><span>Average score</span><strong id="k2"></strong></div>
+<div class="k"><span>Average per arrow</span><strong id="k3"></strong></div>
+<div class="k"><span>Total X hits</span><strong id="k4"></strong></div>
+<div class="k"><span>Sessions</span><strong id="k5"></strong></div>
+</div>
+<div class="grid">
+<div class="p"><h2>Score trend</h2><div class="c"><canvas id="c1"></canvas></div></div>
+<div class="p"><h2>Where the arrows landed</h2><div class="c"><canvas id="c2"></canvas></div></div>
+<div class="p"><h2>Average score per end (6 arrows)</h2><div class="c"><canvas id="c3"></canvas></div></div>
+<div class="p"><h2>Average by venue</h2><div class="c"><canvas id="c4"></canvas></div></div>
+</div></div>
+<script>
+const D=[{"d": "2026-11-01", "t": "Pertandingan", "s": "KMCJ", "l": "SAM BBST", "m": 15, "tot": 347, "avg": 9.64, "ten": 23, "x": 8, "a": ["10", "10", "9", "9", "9", "9", "X", "10", "10", "10", "9", "9", "X", "10", "10", "10", "10", "9", "X", "X", "10", "10", "10", "10", "X", "X", "10", "10", "9", "9", "X", "X", "9", "9", "9", "9"]}, {"d": "2026-12-02", "t": "Latihan", "s": "Latihan", "l": "TKAC", "m": 20, "tot": 339, "avg": 9.42, "ten": 20, "x": 5, "a": ["X", "10", "10", "9", "9", "9", "X", "X", "10", "9", "9", "9", "10", "10", "10", "9", "9", "7", "X", "10", "10", "9", "9", "8", "X", "10", "10", "10", "9", "7", "10", "10", "10", "10", "9", "9"]}, {"d": "2026-12-04", "t": "Latihan", "s": "Latihan", "l": "TKAC", "m": 20, "tot": 341, "avg": 9.47, "ten": 23, "x": 5, "a": ["10", "10", "10", "9", "9", "8", "X", "10", "10", "10", "9", "9", "X", "10", "10", "9", "9", "7", "X", "10", "10", "10", "10", "9", "X", "10", "10", "10", "9", "9", "X", "10", "10", "10", "8", "7"]}, {"d": "2026-12-06", "t": "Latihan", "s": "Latihan", "l": "Titan", "m": 20, "tot": 346, "avg": 9.61, "ten": 22, "x": 6, "a": ["X", "10", "10", "10", "9", "9", "10", "10", "9", "9", "9", "9", "X", "10", "10", "10", "9", "9", "X", "10", "10", "9", "9", "9", "10", "10", "10", "9", "9", "9", "X", "X", "X", "10", "10", "10"]}, {"d": "2026-12-06", "t": "Latihan", "s": "Latihan", "l": "Titan", "m": 20, "tot": 349, "avg": 9.69, "ten": 27, "x": 13, "a": ["X", "X", "X", "10", "9", "9", "X", "X", "X", "9", "9", "8", "X", "X", "X", "10", "10", "9", "10", "10", "10", "10", "9", "8", "10", "10", "10", "10", "10", "9", "X", "X", "X", "X", "10", "10"]}, {"d": "2026-12-06", "t": "Latihan", "s": "Latihan", "l": "Titan", "m": 20, "tot": 345, "avg": 9.58, "ten": 22, "x": 8, "a": ["X", "10", "10", "10", "10", "9", "X", "10", "10", "9", "9", "9", "X", "X", "10", "10", "9", "9", "X", "10", "10", "10", "9", "8", "X", "9", "9", "9", "9", "9", "X", "X", "10", "10", "10", "9"]}, {"d": "2026-12-07", "t": "Latihan", "s": "Latihan", "l": "TKAC", "m": 20, "tot": 350, "avg": 9.72, "ten": 28, "x": 6, "a": ["X", "10", "10", "10", "10", "9", "X", "10", "10", "10", "10", "8", "10", "10", "10", "10", "9", "9", "X", "10", "10", "10", "10", "9", "X", "X", "10", "10", "10", "9", "X", "10", "10", "10", "9", "8"]}, {"d": "2026-12-07", "t": "Latihan", "s": "Latihan", "l": "TKAC", "m": 20, "tot": 353, "avg": 9.81, "ten": 29, "x": 9, "a": ["X", "X", "10", "10", "10", "9", "X", "X", "10", "10", "10", "9", "X", "X", "10", "10", "10", "9", "X", "X", "10", "10", "10", "9", "X", "10", "10", "10", "9", "9", "10", "10", "10", "10", "10", "9"]}, {"d": "2026-12-09", "t": "Latihan", "s": "Training", "l": "TKAC", "m": 20, "tot": 353, "avg": 9.81, "ten": 29, "x": 7, "a": ["X", "X", "10", "10", "10", "10", "X", "10", "9", "9", "10", "10", "X", "10", "10", "10", "10", "9", "10", "X", "X", "10", "10", "9", "10", "10", "10", "9", "9", "10", "10", "X", "10", "10", "9", "10"]}, {"d": "2026-12-10", "t": "Pertandingan", "s": "KMCJ", "l": "SAM BBST", "m": 15, "tot": 344, "avg": 9.56, "ten": 20, "x": 11, "a": ["X", "X", "10", "10", "10", "9", "X", "X", "9", "9", "9", "9", "X", "X", "9", "9", "9", "9", "X", "X", "10", "10", "9", "9", "X", "X", "10", "9", "9", "9", "X", "10", "10", "10", "9", "9"]}];const F={t:'All',l:'All',m:'All'};
+const lab={Latihan:'Training',Pertandingan:'Competition'};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function slicer(id,key,vals,fmt){const el=document.getElementById(id);['All',...vals].forEach(v=>{const b=document.createElement('button');b.textContent=v==='All'?'All':fmt(v);b.onclick=()=>{F[key]=v;[...el.children].forEach(x=>x.classList.toggle('on',x===b));draw()};if(v==='All')b.classList.add('on');el.appendChild(b)})}
+const uniq=k=>[...new Set(D.map(r=>r[k]))];
+slicer('s-t','t',uniq('t'),v=>lab[v]||v);slicer('s-l','l',uniq('l').sort(),v=>v);slicer('s-m','m',uniq('m').sort(),v=>v+' m');
+const val=a=>a==='X'?10:+a;let ch=[];
+function draw(){const R=D.filter(r=>['t','l','m'].every(k=>F[k]==='All'||r[k]===F[k]));
+ch.forEach(c=>c.destroy());ch=[];const ink=css('--ink'),mute=css('--mute'),line=css('--line');
+Chart.defaults.color=mute;Chart.defaults.font.family='Barlow';Chart.defaults.borderColor=line;
+const n=R.length,sum=R.reduce((s,r)=>s+r.tot,0);
+k1.textContent=n?Math.max(...R.map(r=>r.tot)):'–';k2.textContent=n?(sum/n).toFixed(1):'–';
+k3.textContent=n?(sum/(n*36)).toFixed(2):'–';k4.textContent=R.reduce((s,r)=>s+r.x,0);k5.textContent=n;
+range.textContent=n?`${R[0].d} to ${R[n-1].d}`:'No sessions match these filters';
+const dates=R.map((r,i)=>r.d.slice(5)+(R.filter(q=>q.d===r.d).length>1?` #${R.slice(0,i+1).filter(q=>q.d===r.d).length}`:''));
+ch.push(new Chart(c1,{type:'line',data:{labels:dates,datasets:[{label:'Total score',data:R.map(r=>r.tot),borderColor:css('--blue'),backgroundColor:css('--blue'),tension:.3,pointRadius:R.map(r=>r.t==='Pertandingan'?8:5),pointBackgroundColor:R.map(r=>r.t==='Pertandingan'?css('--red'):css('--blue'))}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:c=>`${lab[R[c.dataIndex].t]} at ${R[c.dataIndex].l}, ${R[c.dataIndex].m} m`}}},scales:{y:{suggestedMin:330,suggestedMax:360}}}}));
+const cnt={X:0,'10':0,'9':0,'8':0,'7 or less':0};R.forEach(r=>r.a.forEach(a=>{a==='X'||a==='10'||a==='9'||a==='8'?cnt[a]++:cnt['7 or less']++}));
+ch.push(new Chart(c2,{type:'doughnut',data:{labels:Object.keys(cnt),datasets:[{data:Object.values(cnt),backgroundColor:['#F6D44A',css('--gold'),css('--red'),'#9B1B2C',css('--blue')],borderColor:css('--panel'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom'}}}}));
+const ends=[0,1,2,3,4,5].map(e=>n?R.reduce((s,r)=>s+r.a.slice(e*6,e*6+6).reduce((t,a)=>t+val(a),0),0)/n:0);
+ch.push(new Chart(c3,{type:'bar',data:{labels:ends.map((_,i)=>'End '+(i+1)),datasets:[{data:ends.map(v=>+v.toFixed(1)),backgroundColor:css('--gold'),borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{suggestedMin:54,max:60}}}}));
+const L=[...new Set(R.map(r=>r.l))];const la=L.map(l=>{const q=R.filter(r=>r.l===l);return +(q.reduce((s,r)=>s+r.tot,0)/q.length).toFixed(1)});
+ch.push(new Chart(c4,{type:'bar',data:{labels:L,datasets:[{data:la,backgroundColor:css('--red'),borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{suggestedMin:330,max:360}}}}));}
+draw();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+</script></body></html>
