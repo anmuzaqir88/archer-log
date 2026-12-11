@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Archer Log">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>Archer Log — Athlete Performance Tracker</title>
@@ -28,6 +29,13 @@
 .app{display:none}.app.is-ready{display:block}
 @media(max-width:760px){.login-card{padding:21px}.login-actions{grid-template-columns:1fr}.account-pill{max-width:100%;overflow-wrap:anywhere}.top-right{justify-content:flex-start}.app{padding:18px 13px 40px}}
 
+</style>
+<style>
+.an-slicers{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:16px}.an-sl b{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:750;letter-spacing:.04em}
+.an-sl button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 13px;border-radius:999px;margin:0 5px 5px 0;font-size:12px;font-weight:700}
+.an-sl button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.an-sl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.an-stats{grid-template-columns:repeat(5,minmax(0,1fr))}.an-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}.an-c{position:relative;height:260px}
+@media(max-width:820px){.an-grid{grid-template-columns:1fr}.an-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -77,6 +85,7 @@
     <button class="tab" data-view="add" data-admin-only type="button">+ Tambah rekod</button>
     <button class="tab" data-view="history" type="button">Semua rekod</button>
     <button class="tab" data-view="data" type="button">Backup data</button>
+    <button class="tab" data-view="analytics" type="button">📊 Dashboard prestasi</button>
   </nav>
 
   <main>
@@ -177,6 +186,23 @@
         </div>
       </section>
     </section>
+    <section class="view" id="view-analytics">
+      <div class="hero"><div><div class="eyebrow">PERFORMANCE DASHBOARD</div><h1>Dashboard prestasi</h1><p>Dikemas kini secara langsung setiap kali rekod disimpan, diedit atau dipadam. Pilih slicer untuk menapis keputusan.</p></div><span class="pill" id="anRange">—</span></div>
+      <div class="an-slicers"><div class="an-sl"><b>JENIS SESI</b><div id="anT"></div></div><div class="an-sl"><b>LOKASI</b><div id="anL"></div></div><div class="an-sl"><b>JARAK</b><div id="anM"></div></div></div>
+      <div class="stats an-stats">
+        <div class="stat"><div class="stat-label">Skor terbaik</div><div class="stat-value stat-accent" id="anBest">—</div></div>
+        <div class="stat"><div class="stat-label">Purata skor sesi</div><div class="stat-value" id="anAvg">—</div></div>
+        <div class="stat"><div class="stat-label">Purata / anak panah</div><div class="stat-value" id="anArrow">—</div></div>
+        <div class="stat"><div class="stat-label">Jumlah X</div><div class="stat-value" id="anX">—</div></div>
+        <div class="stat"><div class="stat-label">Sesi</div><div class="stat-value" id="anN">—</div></div>
+      </div>
+      <div class="an-grid">
+        <section class="panel"><div class="panel-head"><h2>Trend skor</h2><span class="pill">● Pertandingan</span></div><div class="an-c"><canvas id="anC1"></canvas></div></section>
+        <section class="panel"><div class="panel-head"><h2>Taburan anak panah</h2></div><div class="an-c"><canvas id="anC2"></canvas></div></section>
+        <section class="panel"><div class="panel-head"><h2>Purata skor setiap end</h2></div><div class="an-c"><canvas id="anC3"></canvas></div></section>
+        <section class="panel"><div class="panel-head"><h2>Purata mengikut lokasi</h2></div><div class="an-c"><canvas id="anC4"></canvas></div></section>
+      </div>
+    </section>
   </main>
   <footer class="footer"><span>ARCHER LOG · Rekod prestasi atlet memanah</span><span>Rujukan format: <a href="https://www.worldarchery.sport/sport/disciplines/target-archery" target="_blank" rel="noopener">World Archery — Target Archery</a> · <a href="https://www.worldarchery.sport/sport/disciplines/indoor-archery" target="_blank" rel="noopener">Indoor Archery</a></span></footer>
 </div>
@@ -265,9 +291,10 @@ import {
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===name));
     if(name==='history')renderHistory();
+    if(name==='analytics')renderAnalytics();
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));
+  document.querySelectorAll('.tab[data-view]').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
 
   function profileRender(){const name=profile.name||'Belum ditetapkan';$('athleteLabel').textContent=name;$('avatarInitial').textContent=profile.name?profile.name.trim().charAt(0).toUpperCase():'A';}
@@ -472,10 +499,35 @@ import {
     $('sessionForm').reset();$('sessionDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');$('customDistanceWrap').classList.remove('show');$('customFaceWrap').classList.remove('show');$('arrowsPerEnd').value='6';$('numberOfEnds').value='6';$('sessionForm').querySelector('button[type="submit"]').textContent='Simpan rekod sesi ↗';renderScoreGrid(false);showView('dashboard');toast(wasEditing?'Rekod berjaya dikemas kini.':'Rekod disimpan. Sync berjalan apabila online.');
   });
 
+  const AF={t:'All',l:'All',m:'All'};let anCharts=[];
+  const locKey=r=>String(r.location||'—').trim().toUpperCase()||'—';
+  function anSlicer(id,key,vals,fmt){const el=$(id);if(AF[key]!=='All'&&!vals.includes(AF[key]))AF[key]='All';el.innerHTML='';['All',...vals].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v==='All'?'Semua':fmt(v);b.classList.toggle('on',AF[key]===v);b.onclick=()=>{AF[key]=v;renderAnalytics();};el.appendChild(b);});}
+  function renderAnalytics(){
+    const all=[...records].filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+    const u=f=>[...new Set(all.map(f))].sort((a,b)=>a>b?1:-1);
+    anSlicer('anT','t',u(r=>r.type||'—'),v=>v);anSlicer('anL','l',u(locKey),v=>v);anSlicer('anM','m',u(r=>Number(r.distance)||0).sort((a,b)=>a-b),v=>v+' m');
+    const R=all.filter(r=>(AF.t==='All'||(r.type||'—')===AF.t)&&(AF.l==='All'||locKey(r)===AF.l)&&(AF.m==='All'||(Number(r.distance)||0)===AF.m));
+    const n=R.length,sum=R.reduce((s,r)=>s+(Number(r.total)||0),0),arrows=R.reduce((s,r)=>s+(Number(r.filled)||0),0);
+    $('anBest').textContent=n?Math.max(...R.map(r=>Number(r.total)||0)):'—';$('anAvg').textContent=n?(sum/n).toFixed(1):'—';
+    $('anArrow').textContent=arrows?(sum/arrows).toFixed(2):'—';$('anX').textContent=R.reduce((s,r)=>s+(Number(r.xCount)||0),0);$('anN').textContent=n;
+    $('anRange').textContent=n?`${dateLabel(R[0].date)} – ${dateLabel(R[n-1].date)}`:'Tiada sesi untuk tapisan ini';
+    if(typeof Chart==='undefined'||!$('view-analytics').classList.contains('active'))return;
+    anCharts.forEach(c=>c.destroy());anCharts=[];
+    const cs=getComputedStyle(document.documentElement),cv=v=>cs.getPropertyValue(v).trim();
+    Chart.defaults.color=cv('--muted');Chart.defaults.borderColor=cv('--line');
+    const comp=r=>/pertandingan|competition/i.test(r.type||'');
+    anCharts.push(new Chart($('anC1'),{type:'line',data:{labels:R.map(r=>dateLabel(r.date)),datasets:[{data:R.map(r=>Number(r.total)||0),borderColor:cv('--accent'),tension:.3,pointRadius:R.map(r=>comp(r)?7:4),pointBackgroundColor:R.map(r=>comp(r)?cv('--orange'):cv('--accent'))}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:c=>{const r=R[c.dataIndex];return `${r.event||r.type} · ${r.location||'—'} · ${r.distance} m`;}}}}}}));
+    const cnt={X:0,'10':0,'9':0,'8':0,'7 & bawah':0};R.forEach(r=>(r.scores||[]).filter(v=>v!=='').forEach(v=>{v in cnt?cnt[v]++:cnt['7 & bawah']++;}));
+    anCharts.push(new Chart($('anC2'),{type:'doughnut',data:{labels:Object.keys(cnt),datasets:[{data:Object.values(cnt),backgroundColor:['#f6d44a','#e8b417',cv('--red'),'#c0475a',cv('--blue')],borderColor:cv('--panel'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom'}}}}));
+    const ends=[];R.forEach(r=>{const per=Number(r.arrowsPerEnd)||6,sc=r.scores||[];for(let i=0;i*per<sc.length;i++){const e=sc.slice(i*per,i*per+per).filter(v=>v!=='');if(!e.length)continue;(ends[i]=ends[i]||[]).push(e.reduce((s,v)=>s+valueOf(v),0));}});
+    anCharts.push(new Chart($('anC3'),{type:'bar',data:{labels:ends.map((_,i)=>'End '+(i+1)),datasets:[{data:ends.map(a=>+(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)),backgroundColor:'#e8b417',borderRadius:5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}}));
+    const L=[...new Set(R.map(locKey))],la=L.map(l=>{const q=R.filter(r=>locKey(r)===l);return +(q.reduce((s,r)=>s+(Number(r.total)||0),0)/q.length).toFixed(1);});
+    anCharts.push(new Chart($('anC4'),{type:'bar',data:{labels:L,datasets:[{data:la,backgroundColor:cv('--blue'),borderRadius:5}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}}));
+  }
   function renderDashboard(){
     const n=records.length,allScores=records.flatMap(r=>(r.scores||[]).filter(v=>v!=='')),totalPoints=allScores.reduce((s,v)=>s+valueOf(v),0),avg=allScores.length?totalPoints/allScores.length:null;
     const arrows=records.reduce((s,r)=>s+(Number(r.filled)||0),0),best=records.reduce((b,r)=>!b||r.total>b.total?r:b,null);
-    $('statSessions').textContent=n;$('statAverage').textContent=avg===null?'—':avg.toFixed(2);$('statBest').textContent=best?best.total:'—';$('statBestNote').textContent=best?`${best.filled} anak panah · ${dateLabel(best.date)}`:'Belum ada rekod';$('statArrows').textContent=arrows;renderTrend();renderRecent();
+    $('statSessions').textContent=n;$('statAverage').textContent=avg===null?'—':avg.toFixed(2);$('statBest').textContent=best?best.total:'—';$('statBestNote').textContent=best?`${best.filled} anak panah · ${dateLabel(best.date)}`:'Belum ada rekod';$('statArrows').textContent=arrows;renderTrend();renderRecent();renderAnalytics();
   }
   function renderTrend(){
     const box=$('trendChart'),data=records.slice(0,12).reverse().filter(r=>r.filled>0);
